@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmAssist - Voice AI for Farmers</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2d5016">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #2d5016;
+            color: white;
+            border-color: #2d5016;
+        }
+
+        .tab-btn:hover {
+            border-color: #4a7c2c;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .voice-section {
+            text-align: center;
+        }
+
+        .mic-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4a7c2c 0%, #2d5016 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 36px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(45, 80, 22, 0.3);
+            transition: all 0.3s;
+        }
+
+        .mic-button:active {
+            transform: scale(0.95);
+        }
+
+        .mic-button.recording {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            box-shadow: 0 0 20px rgba(211, 47, 47, 0.6);
+        }
+
+        .output-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            min-height: 60px;
+            border-left: 4px solid #2d5016;
+        }
+
+        .output-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .image-upload {
+            margin: 20px 0;
+        }
+
+        .upload-area {
+            border: 2px dashed #4a7c2c;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9fff5;
+        }
+
+        .upload-area:hover {
+            background: #f0fae8;
+            border-color: #2d5016;
+        }
+
+        .upload-area.dragover {
+            background: #e8f5e9;
+            border-color: #2d5016;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .analyze-button {
+            width: 100%;
+            padding: 12px;
+            background: #2d5016;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .analyze-button:hover {
+            background: #1e3610;
+        }
+
+        .analyze-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .disease-result {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ff9800;
+        }
+
+        .disease-result h3 {
+            color: #e65100;
+            margin-bottom: 8px;
+        }
+
+        .disease-result p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, #87ceeb 0%, #4da6ff 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            color: white;
+        }
+
+        .weather-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .weather-card p {
+            font-size: 13px;
+            margin: 5px 0;
+        }
+
+        .market-card {
+            background: linear-gradient(135deg, #ffeb99 0%, #ffd54f 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .market-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .market-card p {
+            font-size: 13px;
+            margin: 5px 0;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4a7c2c;
+            margin: 0 2px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .status {
+            font-size: 12px;
+            color: #666;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .offline-indicator {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .offline-indicator.online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .help-section {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .help-section h3 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .help-section li {
+            margin: 8px 0;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+
+        .footer {
+            background: #f5f5f5;
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container.show {
+            display: flex;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            color: #2d5016;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2d5016;
+            box-shadow: 0 0 0 3px rgba(45, 80, 22, 0.1);
+        }
+
+        .language-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .language-option {
+            position: relative;
+        }
+
+        .language-option input[type="radio"] {
+            display: none;
+        }
+
+        .language-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 0;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .language-option input[type="radio"]:checked + label {
+            background: #2d5016;
+            color: white;
+            border-color: #2d5016;
+        }
+
+        .language-option label:hover {
+            border-color: #4a7c2c;
+        }
+
+        .info-text {
+            background: #f0fae8;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #2d5016;
+            border-left: 4px solid #2d5016;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(45, 80, 22, 0.3);
+        }
+
+        .login-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            display: none;
+            border-left: 4px solid #c62828;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .app-container {
+            display: none;
+        }
+
+        .app-container.show {
+            display: block;
+        }
+
+        .header-info {
+            font-size: 13px;
+            margin-top: 8px;
+            opacity: 0.95;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-body h3 {
+            color: #2d5016;
+            margin: 15px 0 10px 0;
+            font-size: 16px;
+        }
+
+        .modal-body p {
+            font-size: 14px;
+            color: #333;
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            padding: 12px;
+            border-left: 4px solid #2d5016;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 10px 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-list li:before {
+            content: "✓";
+            color: #4a7c2c;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 400px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .tab-btn {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <div class="login-header">
+                <h1 id="loginTitle">🌾 FarmAssist</h1>
+                <p id="loginSubtitle">Welcome Farmer! Let's get you started.</p>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="info-text" id="infoText">
+                👋 Please select your preferred language and provide your details to continue.
+            </div>
+
+            <!-- Language Selection -->
+            <label id="selectLangLabel" style="display: block; margin-bottom: 12px; font-weight: 600; color: #333;">Select Your Language:</label>
+            <div class="language-grid">
+                <div class="language-option">
+                    <input type="radio" id="lang-tamil" name="language" value="tamil" required>
+                    <label for="lang-tamil">தமிழ்</label>
+                </div>
+                <div class="language-option">
+                    <input type="radio" id="lang-telugu" name="language" value="telugu" required>
+                    <label for="lang-telugu">తెలుగు</label>
+                </div>
+                <div class="language-option">
+                    <input type="radio" id="lang-hindi" name="language" value="hindi" required>
+                    <label for="lang-hindi">हिन्दी</label>
+                </div>
+                <div class="language-option">
+                    <input type="radio" id="lang-kannada" name="language" value="kannada" required>
+                    <label for="lang-kannada">ಕನ್ನಡ</label>
+                </div>
+                <div class="language-option">
+                    <input type="radio" id="lang-malayalam" name="language" value="malayalam" required>
+                    <label for="lang-malayalam">മലയാളം</label>
+                </div>
+                <div class="language-option">
+                    <input type="radio" id="lang-english" name="language" value="english" required>
+                    <label for="lang-english">English</label>
+                </div>
+            </div>
+
+            <!-- Name Field -->
+            <div class="form-group">
+                <label id="farmerNameLabel" for="farmerName">Your Name:</label>
+                <input type="text" id="farmerName" placeholder="Enter your name" required>
+            </div>
+
+            <!-- Locality Field -->
+            <div class="form-group">
+                <label id="localityLabel" for="locality">Locality / Village:</label>
+                <input type="text" id="locality" placeholder="Enter your locality or village name" required>
+            </div>
+
+            <!-- Login Button -->
+            <button class="login-btn" id="loginBtn">
+                🚀 Start Using FarmAssist
+            </button>
+
+            <p id="dataSavedText" style="text-align: center; font-size: 12px; color: #999; margin-top: 15px;">
+                Your data is saved locally on your device
+            </p>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="appContainer">
+        <div class="container">
+        <div class="header" style="position: relative;">
+            <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+            <h1>🌾 FarmAssist</h1>
+            <p>Voice-Powered AI Assistant for Farmers</p>
+            <div class="header-info">
+                <span id="farmerInfo">Farmer: --</span> | <span id="localityInfo">Location: --</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="offline-indicator" id="offlineIndicator">
+                <span id="connectionStatus">🟢 Online</span>
+            </div>
+
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="voice" >🎤 Voice</button>
+                <button class="tab-btn" data-tab="disease" id="diseaseTab">🔍 Disease</button>
+                <button class="tab-btn" data-tab="weather" id="weatherTab">☁️ Weather</button>
+                <button class="tab-btn" data-tab="market" id="marketTab">💹 Market</button>
+                <button class="tab-btn" data-tab="help" >❓ Help</button>
+            </div>
+
+            <!-- Voice Tab -->
+            <div class="tab-content active" id="voice">
+                <h2 data-translate="voice_assistant" style="margin-bottom: 15px;">Voice Assistant</h2>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;" data-translate="voice_desc">
+                    Tap the microphone to ask about crops, weather, or market prices.
+                </p>
+                <div class="voice-section">
+                    <button class="mic-button" id="micButton" title="Click to record">🎤</button>
+                    <p class="status" id="voiceStatus">Ready to listen</p>
+                </div>
+                <div class="output-box">
+                    <div class="output-label" data-translate="you_said">You said:</div>
+                    <div id="voiceInput" style="font-size: 14px;">Tap microphone and speak...</div>
+                </div>
+                <div class="output-box">
+                    <div class="output-label" data-translate="ai_response">AI Response:</div>
+                    <div id="voiceOutput" style="font-size: 14px;">Waiting for your question...</div>
+                </div>
+            </div>
+
+            <!-- Disease Detection Tab -->
+            <div class="tab-content" id="disease">
+                <h2 style="margin-bottom: 15px;" data-translate="disease_title">Crop Disease Detection</h2>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;" data-translate="disease_desc">
+                    Upload an image of your crop to detect diseases.
+                </p>
+                <div class="image-upload">
+                    <div class="upload-area" id="uploadArea" title="Click or drag image here">
+                        <div style="font-size: 32px; margin-bottom: 10px;">📸</div>
+                        <p style="font-weight: 600; margin-bottom: 5px;">Click to upload or drag image</p>
+                        <p style="font-size: 12px; color: #666;">PNG, JPG (Max 5MB)</p>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+                <img id="previewImage" class="preview-image" style="display: none;">
+                <button class="analyze-button" id="analyzeButton" style="display: none;">
+                    🔍 Analyze Image
+                </button>
+                <div id="diseaseResult"></div>
+            </div>
+
+            <!-- Weather Tab -->
+            <div class="tab-content" id="weather">
+                <h2 style="margin-bottom: 15px;" data-translate="weather_title">Weather & Forecasting</h2>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;" data-translate="weather_desc">
+                    Real-time weather information for your location.
+                </p>
+                <button class="analyze-button" id="getWeatherButton" data-translate="get_weather">📍 Get My Weather</button>
+                <div id="weatherResult"></div>
+            </div>
+
+            <!-- Market Prices Tab -->
+            <div class="tab-content" id="market">
+                <h2 style="margin-bottom: 15px;" data-translate="market_title">Market Prices</h2>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;" data-translate="market_desc">
+                    Current market prices for major crops.
+                </p>
+                <button class="analyze-button" id="getMarketButton" data-translate="get_market">💰 View Prices</button>
+                <div id="marketResult"></div>
+            </div>
+
+            <!-- Help Tab -->
+            <div class="tab-content" id="help">
+                <h2 style="margin-bottom: 15px;" data-translate="help_title">How to Use</h2>
+                <div class="help-section">
+                    <h3>🎤 Voice Assistant</h3>
+                    <ul>
+                        <li>Tap the microphone button to start recording</li>
+                        <li>Ask about crop care, pests, or diseases</li>
+                        <li>Works offline with cached responses</li>
+                        <li>Supports local language queries (coming soon)</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h3>🔍 Disease Detection</h3>
+                    <ul>
+                        <li>Capture a clear image of affected crop area</li>
+                        <li>Upload and tap "Analyze Image"</li>
+                        <li>Receive instant disease diagnosis</li>
+                        <li>Get treatment recommendations</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h3>☁️ Weather & 💹 Market</h3>
+                    <ul>
+                        <li>View 7-day weather forecast</li>
+                        <li>Check real-time crop market prices</li>
+                        <li>Plan irrigation and harvesting</li>
+                        <li>Make informed selling decisions</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h3>📱 Offline Mode</h3>
+                    <ul>
+                        <li>Basic features work without internet</li>
+                        <li>Cache updates when online</li>
+                        <li>No data charges for basic features</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>FarmAssist v1.0 | Open source AI for farmers</p>
+            <p style="margin-top: 5px; font-size: 11px;">Works best on Android/iOS with Chrome/Safari</p>
+        </div>
+        </div>
+    </div>
+
+    <!-- Disease Detection Modal -->
+    <div class="modal" id="diseaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 data-translate="disease_title">🔍 Crop Disease Detection</h2>
+                <button class="close-btn" onclick="closeDiseaseModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px; font-size: 15px;" data-translate="disease_desc">Analyze your crop images to detect diseases and get treatment recommendations.</p>
+                
+                <div class="image-upload">
+                    <div class="upload-area" id="uploadAreaModal" title="Click or drag image here">
+                        <div style="font-size: 32px; margin-bottom: 10px;">📸</div>
+                        <p style="font-weight: 600; margin-bottom: 5px;">Click to upload or drag image</p>
+                        <p style="font-size: 12px; color: #666;">PNG, JPG (Max 5MB)</p>
+                    </div>
+                    <input type="file" id="imageInputModal" accept="image/*">
+                </div>
+                <img id="previewImageModal" class="preview-image" style="display: none;">
+                <button class="analyze-button" id="analyzeButtonModal" style="display: none; margin-top: 15px;">
+                    🔍 Analyze Image
+                </button>
+                <div id="diseaseResultModal"></div>
+
+                <div class="info-box" style="margin-top: 20px; background: #fff3e0;">
+                    <strong style="color: #e65100;">💡 Tips for better results:</strong>
+                    <ul class="feature-list" style="margin-top: 10px;">
+                        <li>Use good lighting and clear images</li>
+                        <li>Capture affected leaf or crop area</li>
+                        <li>Keep image size under 5MB</li>
+                        <li>Avoid blurry or angled photos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weather Modal -->
+    <div class="modal" id="weatherModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 data-translate="weather_title">☁️ Weather Forecast</h2>
+                <button class="close-btn" onclick="closeWeatherModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px; font-size: 15px;" data-translate="weather_desc">Get real-time weather forecasts and plan your farming activities.</p>
+                
+                <button class="analyze-button" id="getWeatherButtonModal" style="margin-bottom: 15px;" data-translate="get_weather">📍 Get Current Weather</button>
+                <div id="weatherResultModal"></div>
+
+                <div class="info-box" style="margin-top: 20px; background: #e3f2fd;">
+                    <strong style="color: #1565c0;">☀️ Weather Info:</strong>
+                    <ul class="feature-list" style="margin-top: 10px;">
+                        <li>Real-time temperature and humidity</li>
+                        <li>7-day weather forecast</li>
+                        <li>Rainfall predictions</li>
+                        <li>Wind speed and direction</li>
+                        <li>UV index for crop protection</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Prices Modal -->
+    <div class="modal" id="marketModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 data-translate="market_title">💹 Market Prices</h2>
+                <button class="close-btn" onclick="closeMarketModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px; font-size: 15px;" data-translate="market_desc">Check current market prices for major crops and make informed decisions.</p>
+                
+                <button class="analyze-button" id="getMarketButtonModal" style="margin-bottom: 15px;" data-translate="get_market">💰 View Market Prices</button>
+                <div id="marketResultModal"></div>
+
+                <div class="info-box" style="margin-top: 20px; background: #fff9c4;">
+                    <strong style="color: #f57f17;">📊 Market Updates:</strong>
+                    <ul class="feature-list" style="margin-top: 10px;">
+                        <li>Real-time price updates</li>
+                        <li>Regional price variations</li>
+                        <li>Price trends (24hr, 7day)</li>
+                        <li>Best selling prices</li>
+                        <li>Market demand analysis</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Register Service Worker for offline functionality
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+
+        // Add modal triggers to specific buttons
+        document.addEventListener('DOMContentLoaded', () => {
+            const diseaseTab = document.getElementById('diseaseTab');
+            const weatherTab = document.getElementById('weatherTab');
+            const marketTab = document.getElementById('marketTab');
+
+            if (diseaseTab) {
+                diseaseTab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    openDiseaseModal();
+                });
+            }
+
+            if (weatherTab) {
+                weatherTab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    openWeatherModal();
+                });
+            }
+
+            if (marketTab) {
+                marketTab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    openMarketModal();
+                });
+            }
+
+            // Keep normal tab switching for voice and help
+            const voiceTab = document.querySelector('[data-tab="voice"]');
+            const helpTab = document.querySelector('[data-tab="help"]');
+
+            if (voiceTab) {
+                voiceTab.addEventListener('click', () => {
+                    switchTab('voice');
+                });
+            }
+
+            if (helpTab) {
+                helpTab.addEventListener('click', () => {
+                    switchTab('help');
+                });
+            }
+        });
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+    </script>
+</body>
+</html>
